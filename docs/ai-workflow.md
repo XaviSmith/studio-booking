@@ -1,0 +1,64 @@
+# How this repo uses Claude
+
+Claude Code plans, writes, reviews and maintains much of this code. The app itself never calls a model ([ADR 2](adr/0002-no-ai-calls-at-runtime.md)). This page explains the setup, the rules it follows, and the guardrails added along the way.
+
+## Rules
+
+1. **A person approves every merge.** Branch protection on `main` requires passing CI and an approving review.
+2. **Small pull requests.** One issue per branch, with Conventional Commit messages.
+3. **Decisions are written down.** Changing anything an [ADR](adr/) covers starts with a new ADR.
+4. **Every guardrail has a story.** Each hook or rule added to the setup gets a row in the guardrail log below, saying what went wrong before it existed.
+5. **AI help is visible.** Commits made with Claude keep their `Co-Authored-By` trailer.
+
+## Setup
+
+| Piece | Where | What it does |
+| --- | --- | --- |
+| Project instructions | `CLAUDE.md`, `apps/web/CLAUDE.md`, `packages/db/CLAUDE.md` | Commands, conventions and a never-touch list, scoped to each area |
+| Shared plugin | [claude-toolkit](https://github.com/<github-user>/claude-toolkit), installed at project scope | Reviewer and security-reviewer agents; review, release, ADR, PR-description and guardrail-log skills; general guardrail hooks |
+| Repo skills | `.claude/skills/` | `db-migration`, `new-endpoint`, `stripe-webhook`, `seed-demo`, `e2e-test` |
+| Repo agent | `.claude/agents/rls-auditor.md` | Read-only check that every new table has row-level security, policies and an integration test |
+| Hooks | `.claude/settings.json` | Prettier and Oxlint after every edit; blocks edits to the lockfile and to migrations that have already run; typecheck at the end of each turn |
+| MCP servers | `.mcp.json` | Playwright to click through flows; Stripe in test mode, with the key read from the environment |
+| CI | `.github/workflows/claude.yml`, `claude-review.yml` | `@claude` in issues and PRs; AI review on PRs labeled `ai-review` |
+
+The plugin's agents are limited to Read, Grep and Glob, so Claude Code enforces that they can't change code.
+
+## The loop
+
+```mermaid
+flowchart LR
+  issue[Issue] --> plan[Plan posted<br/>on the issue]
+  plan --> code[Branch and code,<br/>hooks on every edit]
+  code --> pr[Pull request]
+  pr --> ci[CI]
+  pr --> ai[AI review<br/>on request]
+  ci --> human[Human review]
+  ai --> human
+  human --> merge[Merge]
+```
+
+## Agent brief
+
+Any Claude session working in this repo starts from this brief:
+
+```
+You're working in studio-booking. Read CLAUDE.md, docs/architecture.md and docs/adr/ first.
+
+- Follow the ADRs. To change one, propose a new ADR before writing code.
+- The app never calls an AI model at runtime.
+- One issue at a time, on its own branch. Post a short plan on the issue before coding.
+- Database code goes only in packages/db. Every new studio table needs row-level
+  security policies and an integration test.
+- Check current documentation before using APIs that change often: Next.js,
+  Better Auth, Drizzle, Claude Code.
+- Small PRs with Conventional Commit messages. Never push to main or merge.
+- When something goes wrong and a guardrail is added, add a row to the guardrail
+  log in docs/ai-workflow.md.
+```
+
+## Guardrail log
+
+| Date | What went wrong | Guardrail added | Where |
+| --- | --- | --- | --- |
+| | No entries yet | | |
