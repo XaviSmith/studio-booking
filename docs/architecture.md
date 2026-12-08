@@ -33,12 +33,12 @@ Only `packages/db` imports Drizzle or opens a database connection. The web app c
 ```mermaid
 erDiagram
   ORGANIZATION ||--o{ MEMBER : has
-  USER ||--o{ MEMBER : "joins as"
-  ORGANIZATION ||--o{ LESSON_TYPE : offers
+  MEMBER }o--|| USER : "is a"
   USER ||--o{ AVAILABILITY_RULE : "sets, as teacher"
+  ORGANIZATION ||--o{ LESSON_TYPE : offers
   ORGANIZATION ||--o{ BOOKING : holds
   LESSON_TYPE ||--o{ BOOKING : "booked as"
-  BOOKING_SERIES |o--o{ BOOKING : groups
+  BOOKING }o--o| BOOKING_SERIES : "part of"
   ORGANIZATION ||--o{ INVOICE : issues
 ```
 
