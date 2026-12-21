@@ -1,0 +1,56 @@
+# studio-booking
+
+Scheduling and payments for teaching studios. A pnpm and Turborepo monorepo whose web app is
+Next.js 16, deployed on Vercel. Read `docs/architecture.md` and `docs/adr/` before changing
+anything they cover; changing a decision starts with a new ADR.
+
+## Commands
+
+- `pnpm check`: format check, lint, typecheck, tests and build. Run it before you say you're done.
+- `pnpm dev`: the web app at http://localhost:3000.
+- `pnpm lint`: Oxlint, then ESLint. `pnpm format` writes Prettier's changes.
+- `pnpm test`, `pnpm typecheck`, `pnpm build`: every workspace, through Turborepo.
+- `pnpm --filter @studio-booking/web <script>`: one workspace only.
+- `pnpm dlx shadcn@latest add <component> --cwd apps/web`: add a shadcn/ui component.
+
+## Layout
+
+- `apps/web`: the Next.js App Router app. Its own `CLAUDE.md` covers Next.js specifics.
+- `packages/shared`: Zod schemas, types and pure logic such as slot calculation. Other workspaces
+  import its TypeScript source directly; it has no build step.
+- `packages/db` and `packages/auth` arrive with the data model.
+
+## Rules
+
+- Only `packages/db` may import Drizzle or a Postgres driver (ADR 7). ESLint's
+  `no-restricted-imports` rule in `eslint.config.mjs` enforces it.
+- The app never calls an AI model at runtime (ADR 2).
+- Lint rules: Oxlint's go in `.oxlintrc.json`, ESLint's in the root `eslint.config.mjs`. ESLint
+  turns off whatever Oxlint already checks (ADR 8).
+- Turborepo runs tasks in strict environment mode: add any environment variable a task needs to
+  `turbo.json`, or the task won't see it.
+
+## Version pins
+
+- TypeScript stays on 6.0 (`~6.0.3`): typescript-eslint and eslint-config-next support only
+  TypeScript below 6.1. resume-mcp is on 7; don't copy that here.
+- ESLint is on 10. `peerDependencyRules` in `pnpm-workspace.yaml` accepts it for three plugins
+  whose peer ranges still stop at 9; remove each line once its plugin catches up.
+- `@types/node` is on 24 to match the Node version the app runs on in production, not the Node 26
+  used locally and in CI (`.nvmrc`). Check it against the Vercel project's Node version.
+- `next`, `react` and `react-dom` are pinned exactly, as `create-next-app` does. Upgrade them
+  together.
+
+## Never edit by hand
+
+- `pnpm-lock.yaml`: change dependencies with `pnpm add` or `pnpm remove`.
+- `apps/web/AGENTS.md`: `next dev` writes it.
+
+## Pull requests
+
+- End every PR description with a `## Next.js notes` section, written for a reviewer who knows
+  React well but not Next.js. For each Next.js convention the diff uses that isn't already
+  elsewhere in the repo (a file convention such as `layout.tsx` or `route.ts`, a directive such
+  as `'use client'` or `'use server'`, or an API from `next/*`), add a few lines: what it does,
+  and what a plain React app would do instead. Search the repo to check what's new. If nothing
+  is, say so in one line.
