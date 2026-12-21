@@ -9,9 +9,12 @@ anything they cover; changing a decision starts with a new ADR.
 - `pnpm check`: format check, lint, typecheck, tests and build. Run it before you say you're done.
 - `pnpm dev`: the web app at http://localhost:3000.
 - `pnpm lint`: Oxlint, then ESLint. `pnpm format` writes Prettier's changes.
+- `pnpm test:lint`: tests that the ADR 7 lint rules still catch database imports.
 - `pnpm test`, `pnpm typecheck`, `pnpm build`: every workspace, through Turborepo.
 - `pnpm --filter @studio-booking/web <script>`: one workspace only.
-- `pnpm dlx shadcn@latest add <component> --cwd apps/web`: add a shadcn/ui component.
+- `pnpm --filter @studio-booking/web exec shadcn add <component>`: add a shadcn/ui component with
+  the locked CLI. Never use `pnpm dlx shadcn@latest`: it downloads and runs an unpinned version,
+  and the CLI reads the `.env*` files in its folder. Upgrade shadcn with `pnpm add` instead.
 
 ## Layout
 
@@ -22,11 +25,12 @@ anything they cover; changing a decision starts with a new ADR.
 
 ## Rules
 
-- Only `packages/db` may import Drizzle or a Postgres driver (ADR 7). ESLint's
-  `no-restricted-imports` rule in `eslint.config.mjs` enforces it.
+- Only `packages/db` may import Drizzle or a Postgres driver (ADR 7), statically or with
+  `import()`. Two ESLint rules in `eslint.config.mjs` enforce it, and `pnpm test:lint` tests them.
 - The app never calls an AI model at runtime (ADR 2).
 - Lint rules: Oxlint's go in `.oxlintrc.json`, ESLint's in the root `eslint.config.mjs`. ESLint
-  turns off whatever Oxlint already checks (ADR 8).
+  turns off whatever Oxlint already checks (ADR 8), except the ADR 7 block, which comes after
+  Oxlint's on purpose.
 - Turborepo runs tasks in strict environment mode: add any environment variable a task needs to
   `turbo.json`, or the task won't see it.
 
