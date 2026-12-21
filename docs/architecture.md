@@ -108,13 +108,13 @@ Branch protection on `main` requires passing CI and an approving review. How Cla
 
 The project runs on free tiers. Limits below were checked in December 2026.
 
-| Service | Free allowance | Note |
-| --- | --- | --- |
-| [Vercel Hobby](https://vercel.com/docs/plans/hobby) | 1M function invocations, 4 active CPU-hours and 100 GB transfer a month | Personal, non-commercial use only |
-| [Neon Free](https://neon.com/faqs/free-plan-limits-and-quotas) | 100 CU-hours and 1 GB of storage per project per month; 10 branches per project | Compute sleeps after 5 idle minutes and wakes on the next query |
-| [Sentry Developer](https://sentry.io/pricing/) | 1 user, 5,000 errors a month | Expected errors are filtered out |
-| [GitHub Actions](https://docs.github.com/en/actions/concepts/billing-and-usage) | Free standard runners for public repositories | |
-| Stripe | Test mode | No real payments |
+| Service                                                                         | Free allowance                                                                  | Note                                                            |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| [Vercel Hobby](https://vercel.com/docs/plans/hobby)                             | 1M function invocations, 4 active CPU-hours and 100 GB transfer a month         | Personal, non-commercial use only                               |
+| [Neon Free](https://neon.com/faqs/free-plan-limits-and-quotas)                  | 100 CU-hours and 1 GB of storage per project per month; 10 branches per project | Compute sleeps after 5 idle minutes and wakes on the next query |
+| [Sentry Developer](https://sentry.io/pricing/)                                  | 1 user, 5,000 errors a month                                                    | Expected errors are filtered out                                |
+| [GitHub Actions](https://docs.github.com/en/actions/concepts/billing-and-usage) | Free standard runners for public repositories                                   |                                                                 |
+| Stripe                                                                          | Test mode                                                                       | No real payments                                                |
 
 ## Decisions
 

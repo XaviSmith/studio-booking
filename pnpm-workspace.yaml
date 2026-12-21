@@ -1,0 +1,17 @@
+packages:
+  - apps/*
+  - packages/*
+
+# pnpm install fails until each dependency build script is allowed or refused. These packages
+# work without theirs: their platform binaries come from optional dependencies.
+allowBuilds:
+  sharp: false
+  unrs-resolver: false
+
+# ESLint 9 is end-of-life, and Next.js's own template uses ESLint 10, but these plugins, pulled in
+# by eslint-config-next, haven't widened their peer ranges yet. Drop each line once it has.
+peerDependencyRules:
+  allowedVersions:
+    eslint-plugin-import>eslint: '10'
+    eslint-plugin-jsx-a11y>eslint: '10'
+    eslint-plugin-react>eslint: '10'

@@ -12,15 +12,15 @@ Claude Code plans, writes, reviews and maintains much of this code. The app itse
 
 ## Setup
 
-| Piece | Where | What it does |
-| --- | --- | --- |
-| Project instructions | `CLAUDE.md`, `apps/web/CLAUDE.md`, `packages/db/CLAUDE.md` | Commands, conventions and a never-touch list, scoped to each area |
-| Shared plugin | [claude-toolkit](https://github.com/<github-user>/claude-toolkit), installed at project scope | Reviewer and security-reviewer agents; review, release, ADR, PR-description and guardrail-log skills; general guardrail hooks |
-| Repo skills | `.claude/skills/` | `db-migration`, `new-endpoint`, `stripe-webhook`, `seed-demo`, `e2e-test` |
-| Repo agent | `.claude/agents/rls-auditor.md` | Read-only check that every new table has row-level security, policies and an integration test |
-| Hooks | `.claude/settings.json` | Prettier and Oxlint after every edit; blocks edits to the lockfile and to migrations that have already run; typecheck at the end of each turn |
-| MCP servers | `.mcp.json` | Playwright to click through flows; Stripe in test mode, with the key read from the environment |
-| CI | `.github/workflows/claude.yml`, `claude-review.yml` | `@claude` in issues and PRs; AI review on PRs labeled `ai-review` |
+| Piece                | Where                                                                                         | What it does                                                                                                                                  |
+| -------------------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Project instructions | `CLAUDE.md`, `apps/web/CLAUDE.md`, `packages/db/CLAUDE.md`                                    | Commands, conventions and a never-touch list, scoped to each area                                                                             |
+| Shared plugin        | [claude-toolkit](https://github.com/<github-user>/claude-toolkit), installed at project scope | Reviewer and security-reviewer agents; review, release, ADR, PR-description and guardrail-log skills; general guardrail hooks                 |
+| Repo skills          | `.claude/skills/`                                                                             | `db-migration`, `new-endpoint`, `stripe-webhook`, `seed-demo`, `e2e-test`                                                                     |
+| Repo agent           | `.claude/agents/rls-auditor.md`                                                               | Read-only check that every new table has row-level security, policies and an integration test                                                 |
+| Hooks                | `.claude/settings.json`                                                                       | Prettier and Oxlint after every edit; blocks edits to the lockfile and to migrations that have already run; typecheck at the end of each turn |
+| MCP servers          | `.mcp.json`                                                                                   | Playwright to click through flows; Stripe in test mode, with the key read from the environment                                                |
+| CI                   | `.github/workflows/claude.yml`, `claude-review.yml`                                           | `@claude` in issues and PRs; AI review on PRs labeled `ai-review`                                                                             |
 
 The plugin's agents are limited to Read, Grep and Glob, so Claude Code enforces that they can't change code.
 
@@ -59,6 +59,9 @@ You're working in studio-booking. Read CLAUDE.md, docs/architecture.md and docs/
 
 ## Guardrail log
 
-| Date | What went wrong | Guardrail added | Where |
-| --- | --- | --- | --- |
-| | No entries yet | | |
+| Date       | What went wrong                                                                                                                                                                                                     | Guardrail added                                                                                                                                | Where                                                       |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| 2026-12-21 | Added before any database code to prevent: Drizzle or a Postgres driver imported outside `packages/db`, which would turn an ORM or host change into a rewrite ([ADR 7](adr/0007-keep-the-data-layer-swappable.md)). | ESLint's `no-restricted-imports` rejects `drizzle-orm`, `drizzle-kit`, `pg`, `postgres` and `@neondatabase/*` everywhere except `packages/db`. | `eslint.config.mjs`                                         |
+| 2026-12-21 | Added with the scaffold to prevent: a hand-edited `pnpm-lock.yaml` drifting from `package.json`, and edits to `apps/web/AGENTS.md`, which `next dev` overwrites.                                                    | A "Never edit by hand" list in `CLAUDE.md`, and Prettier skips `apps/web/AGENTS.md`.                                                           | `CLAUDE.md`, `.prettierignore`                              |
+| 2026-12-21 | The scaffold's review found that the ADR 7 rule let `drizzle-zod`, `drizzle-seed` and dynamic `import()` through, and that turning the rule on in Oxlint would have switched it off without any error.              | The rules now cover `drizzle-*` and `import()`, sit after Oxlint's block, and `pnpm test:lint` checks them in every `pnpm check`.              | `eslint.config.mjs`, `tests/lint/database-imports.test.mjs` |
+| 2026-12-21 | The scaffold's review found that `CLAUDE.md` told agents to run `pnpm dlx shadcn@latest`, an unpinned download of a CLI that reads `.env*` files.                                                                   | `CLAUDE.md` now gives the locked CLI through `pnpm --filter … exec` and forbids `shadcn@latest`.                                               | `CLAUDE.md`                                                 |
