@@ -13,21 +13,21 @@ Scheduling and payments for teaching studios. Teachers publish their availabilit
 
 ## Stack
 
-| Layer | Choice |
-| --- | --- |
-| Language | TypeScript (strict) |
-| Web | Next.js 16 (App Router, Server Components, Server Actions), React 19.2 |
-| UI | Tailwind CSS v4, shadcn/ui |
-| Forms and validation | React Hook Form, Zod 4 |
-| Client data | TanStack Query |
-| Database | PostgreSQL on Neon |
-| ORM and migrations | Drizzle ORM, drizzle-kit |
-| Auth | Better Auth with the organization plugin |
-| Payments | Stripe Checkout and webhooks (test mode) |
-| Tests | Vitest, React Testing Library, Playwright |
-| Tooling | pnpm workspaces, Turborepo, ESLint, Prettier, Oxlint, Docker Compose |
-| Monitoring | Sentry |
-| Hosting | Vercel |
+| Layer                | Choice                                                                 |
+| -------------------- | ---------------------------------------------------------------------- |
+| Language             | TypeScript (strict)                                                    |
+| Web                  | Next.js 16 (App Router, Server Components, Server Actions), React 19.2 |
+| UI                   | Tailwind CSS v4, shadcn/ui                                             |
+| Forms and validation | React Hook Form, Zod 4                                                 |
+| Client data          | TanStack Query                                                         |
+| Database             | PostgreSQL on Neon                                                     |
+| ORM and migrations   | Drizzle ORM, drizzle-kit                                               |
+| Auth                 | Better Auth with the organization plugin                               |
+| Payments             | Stripe Checkout and webhooks (test mode)                               |
+| Tests                | Vitest, React Testing Library, Playwright                              |
+| Tooling              | pnpm workspaces, Turborepo, ESLint, Prettier, Oxlint, Docker Compose   |
+| Monitoring           | Sentry                                                                 |
+| Hosting              | Vercel                                                                 |
 
 The reasons for each choice, and the alternatives considered, are in [docs/adr](docs/adr/).
 

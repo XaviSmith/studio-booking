@@ -9,11 +9,11 @@ The riskiest parts of this app are leaking data between studios, double bookings
 
 ## Decision
 
-| Layer | Tool | What it covers |
-| --- | --- | --- |
-| Unit | Vitest, React Testing Library | Slot calculation, validation schemas, components |
+| Layer       | Tool                                                                     | What it covers                                                                      |
+| ----------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| Unit        | Vitest, React Testing Library                                            | Slot calculation, validation schemas, components                                    |
 | Integration | Vitest against real Postgres (Docker locally, a service container in CI) | Data separation between studios, the double-booking constraint, webhook idempotency |
-| End to end | Playwright | Sign-up, booking, rescheduling, cancelling and paying in a browser |
+| End to end  | Playwright                                                               | Sign-up, booking, rescheduling, cancelling and paying in a browser                  |
 
 The data layer is never mocked in tests about data.
 
