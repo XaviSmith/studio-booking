@@ -10,6 +10,7 @@ anything they cover; changing a decision starts with a new ADR.
 - `pnpm dev`: the web app at http://localhost:3000.
 - `pnpm lint`: Oxlint, then ESLint. `pnpm format` writes Prettier's changes.
 - `pnpm test:lint`: tests that the ADR 7 lint rules still catch database imports.
+- `pnpm test:hooks`: tests the Claude Code hooks in `.claude/hooks/`.
 - `pnpm test`, `pnpm typecheck`, `pnpm build`: every workspace, through Turborepo.
 - `pnpm --filter @studio-booking/web <script>`: one workspace only.
 - `pnpm --filter @studio-booking/web exec shadcn add <component>`: add a shadcn/ui component with
@@ -33,6 +34,21 @@ anything they cover; changing a decision starts with a new ADR.
   Oxlint's on purpose.
 - Turborepo runs tasks in strict environment mode: add any environment variable a task needs to
   `turbo.json`, or the task won't see it.
+- Secrets live only in `apps/web/.env.local`, which you can't read (Next.js loads env files from
+  the app's folder, not the repo root). List each variable's name, never its value, in
+  `apps/web/.env.example`. Never deploy or release from a session: Vercel deploys from Git, and
+  releases go through a `v*` tag.
+
+## What runs automatically
+
+`.claude/settings.json` sets up hooks, permissions and the claude-toolkit plugin:
+
+- After each edit, Prettier formats the file and Oxlint checks it. Fix what Oxlint reports.
+- When you finish a turn, the workspaces are typechecked. If that fails, fix the errors.
+- Edits to `pnpm-lock.yaml` and to committed migrations in `packages/db/migrations/` are blocked.
+  Migrations go in that folder once `packages/db` exists; the hook depends on the path.
+- `.mcp.json` gives you a Playwright browser, limited to http://localhost:3000. Start `pnpm dev`
+  before using it.
 
 ## Version pins
 
@@ -49,6 +65,7 @@ anything they cover; changing a decision starts with a new ADR.
 
 - `pnpm-lock.yaml`: change dependencies with `pnpm add` or `pnpm remove`.
 - `apps/web/AGENTS.md`: `next dev` writes it.
+- Committed migrations: change the schema and generate a new migration instead.
 
 ## Pull requests
 
