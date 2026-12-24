@@ -1,0 +1,63 @@
+name: AI review
+
+# Label a pull request `ai-review` to have claude-toolkit's reviewer and security-reviewer agents
+# review it and comment inline. To review again after new commits, remove the label and add it
+# back.
+on:
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: read
+  id-token: write
+
+jobs:
+  review:
+    # Only for the ai-review label, and only on PRs from branches in this repo: a fork's PR gets
+    # no secrets, and its code shouldn't run here anyway. Adding a label takes triage access, so
+    # only you, and anyone you give that to, can start a review.
+    if: >-
+      github.event.label.name == 'ai-review' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    concurrency:
+      group: ai-review-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      # The Stop hook in .claude/settings.json typechecks when Claude finishes, which needs the
+      # dependencies. Without them it would report type errors that aren't there.
+      - run: pnpm install --frozen-lockfile
+
+      # claude-toolkit at the tag .claude/settings.json pins. See claude.yml.
+      - name: Fetch claude-toolkit at its pinned tag
+        run: |
+          ref=$(jq -er '.extraKnownMarketplaces["workflow-tools"].source.ref' .claude/settings.json)
+          git -c advice.detachedHead=false clone --quiet --depth 1 --branch "$ref" \
+            "https://github.com/$GITHUB_REPOSITORY_OWNER/claude-toolkit.git" "$RUNNER_TEMP/claude-toolkit"
+
+      - uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1.0.296
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          plugin_marketplaces: ${{ runner.temp }}/claude-toolkit
+          plugins: toolkit@workflow-tools
+          allow_fork_prs: 'false'
+          # So PRs that Claude opened can be reviewed too.
+          allowed_bots: claude[bot]
+          # A progress comment that ends with the review's summary. The skill posts only inline
+          # comments, so without it a clean review would leave nothing on the PR.
+          track_progress: 'true'
+          prompt: /toolkit:review --comment ${{ github.repository }}/pull/${{ github.event.pull_request.number }}
+          claude_args: >-
+            --max-turns 20
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr view *),Bash(gh pr diff *),Bash(gh issue view *)"
