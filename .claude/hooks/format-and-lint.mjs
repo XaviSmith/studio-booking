@@ -3,20 +3,23 @@
 // of finding out from `pnpm lint` or CI. Prettier is best effort; `pnpm format:check` backstops it.
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { isAbsolute, join, relative } from 'node:path';
+import { isAbsolute, join, relative, resolve } from 'node:path';
 
 let input = '';
 for await (const chunk of process.stdin) input += chunk;
 
-let file;
+let filePath;
 try {
-  file = JSON.parse(input).tool_input?.file_path;
+  filePath = JSON.parse(input).tool_input?.file_path;
 } catch {
   process.exit(0);
 }
+if (typeof filePath !== 'string') process.exit(0);
 
 const root = process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
-const fromRoot = typeof file === 'string' ? relative(root, file) : '..';
+// Absolute, so a path can never be read as a command-line option.
+const file = resolve(root, filePath);
+const fromRoot = relative(root, file);
 // Leave other repos' files and anything that no longer exists alone.
 if (fromRoot.startsWith('..') || isAbsolute(fromRoot) || !existsSync(file)) process.exit(0);
 

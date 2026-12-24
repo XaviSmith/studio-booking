@@ -6,6 +6,7 @@
         "exec",
         "playwright-mcp",
         "--isolated",
+        "--no-webmcp",
         "--allowed-origins",
         "http://localhost:3000",
         "--output-dir",
