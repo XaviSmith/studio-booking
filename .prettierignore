@@ -5,3 +5,4 @@ coverage/
 next-env.d.ts
 # Written by `next dev`; formatting it would only make next dev rewrite it.
 apps/web/AGENTS.md
+.playwright-mcp/

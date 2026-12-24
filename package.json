@@ -10,11 +10,13 @@
     "test": "turbo run test",
     "lint": "oxlint --deny-warnings && eslint . --max-warnings 0",
     "test:lint": "node --test 'tests/lint/*.test.mjs'",
+    "test:hooks": "node --test 'tests/hooks/*.test.mjs'",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "pnpm format:check && pnpm lint && pnpm test:lint && pnpm typecheck && pnpm test && pnpm build"
+    "check": "pnpm format:check && pnpm lint && pnpm test:lint && pnpm test:hooks && pnpm typecheck && pnpm test && pnpm build"
   },
   "devDependencies": {
+    "@playwright/mcp": "0.0.88",
     "eslint": "^10.17.0",
     "eslint-config-next": "16.5.3",
     "eslint-plugin-oxlint": "^1.98.0",

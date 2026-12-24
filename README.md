@@ -2,7 +2,7 @@
 
 Scheduling and payments for teaching studios. Teachers publish their availability, students book and pay for lessons, and the database itself keeps each studio's data separate.
 
-**Status:** in development · [Roadmap](docs/roadmap.md) · Live demo: `<demo-url>` (arrives with the first milestone)
+**Status:** in development · [Roadmap](docs/roadmap.md) · Live demo: arrives with the first milestone
 
 ## What it does
 
@@ -33,7 +33,7 @@ The reasons for each choice, and the alternatives considered, are in [docs/adr](
 
 ## How it's built
 
-The code is written with Claude Code, using a shared plugin, [claude-toolkit](https://github.com/<github-user>/claude-toolkit), that provides review agents, team skills and guardrail hooks. Every change lands through a pull request that passes CI and gets human review.
+The code is written with Claude Code, using a shared plugin, [claude-toolkit](https://github.com/XaviSmith/claude-toolkit), that provides review agents, team skills and guardrail hooks. Every change lands through a pull request that passes CI and gets human review.
 
 - [Architecture](docs/architecture.md): system overview, data model, and how studio data is kept separate
 - [Decisions](docs/adr/): why each part of the stack was chosen

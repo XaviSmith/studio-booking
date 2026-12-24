@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(pnpm install)",
+      "Bash(pnpm check)",
+      "Bash(pnpm lint)",
+      "Bash(pnpm test)",
+      "Bash(pnpm test:lint)",
+      "Bash(pnpm test:hooks)",
+      "Bash(pnpm typecheck)",
+      "Bash(pnpm build)",
+      "Bash(pnpm format)",
+      "Bash(pnpm format:check)",
+      "Bash(pnpm dev)",
+      "Bash(pnpm exec vitest:*)",
+      "Bash(pnpm exec turbo run:*)",
+      "Bash(docker compose up -d)",
+      "Bash(docker compose ps)",
+      "Bash(docker compose stop)",
+      "Bash(docker compose logs:*)"
+    ],
+    "ask": ["Bash(gh api:*)"],
+    "deny": [
+      "Read(**/.env)",
+      "Read(**/.env.local)",
+      "Read(**/.env.*.local)",
+      "Read(**/.env.development)",
+      "Read(**/.env.production)",
+      "Read(**/.env.test)",
+      "Read(**/.env.sentry-build-plugin)",
+      "mcp__playwright__browser_run_code_unsafe",
+      "mcp__playwright__browser_file_upload",
+      "mcp__playwright__browser_drop",
+      "Bash(vercel:*)",
+      "Bash(npx *vercel*)",
+      "Bash(pnpx *vercel*)",
+      "Bash(pnpm dlx *vercel*)",
+      "Bash(pnpm exec vercel:*)",
+      "Bash(bunx *vercel*)",
+      "Bash(npx shadcn*)",
+      "Bash(pnpx shadcn*)",
+      "Bash(pnpm dlx shadcn*)",
+      "Bash(git tag:*)",
+      "Bash(git update-ref *refs/tags*)",
+      "Bash(git push * v0*)",
+      "Bash(git push * v1*)",
+      "Bash(git push * v2*)",
+      "Bash(git push * v3*)",
+      "Bash(git push * v4*)",
+      "Bash(git push * v5*)",
+      "Bash(git push * v6*)",
+      "Bash(git push * v7*)",
+      "Bash(git push * v8*)",
+      "Bash(git push * v9*)",
+      "Bash(git push *--tags*)",
+      "Bash(git push *--follow-tags*)",
+      "Bash(git push *--mirror*)",
+      "Bash(git push *refs/tags*)",
+      "Bash(gh release create:*)",
+      "Bash(gh workflow run:*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|mcp__playwright__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect-files.mjs\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/format-and-lint.mjs\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/typecheck.mjs\"",
+            "timeout": 180
+          }
+        ]
+      }
+    ]
+  },
+  "extraKnownMarketplaces": {
+    "workflow-tools": {
+      "source": {
+        "source": "github",
+        "repo": "XaviSmith/claude-toolkit",
+        "ref": "toolkit--v0.1.0"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "toolkit@workflow-tools": true
+  }
+}
