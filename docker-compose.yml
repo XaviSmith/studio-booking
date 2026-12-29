@@ -1,0 +1,28 @@
+# Local Postgres for development and integration tests. Production runs on Neon (ADR 3), so keep
+# the major version the same as the Neon project's. Start it with `docker compose up -d`.
+#
+# Connection string for apps/web/.env.local:
+#   postgres://studio:studio@localhost:5432/studio_booking
+# The password only works on this machine: the port is bound to 127.0.0.1, so nothing else on
+# the network can reach it.
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: studio
+      POSTGRES_PASSWORD: studio
+      POSTGRES_DB: studio_booking
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      # From Postgres 18 the image keeps its data under /var/lib/postgresql/18/docker, so the
+      # volume mounts the parent folder, not the older /var/lib/postgresql/data.
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U studio -d studio_booking']
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+volumes:
+  pgdata:

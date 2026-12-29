@@ -59,10 +59,10 @@ Requires a current Node.js LTS release, pnpm and Docker.
 
 ```bash
 pnpm install
-cp .env.example .env.local      # fill in test-mode keys
-docker compose up -d            # local Postgres
+cp apps/web/.env.example apps/web/.env.local   # fill in test-mode keys
+docker compose up -d                           # local Postgres 18
 pnpm db:migrate
-pnpm db:seed                    # demo studio
+pnpm db:seed                                   # demo studio
 pnpm dev
 ```
 
