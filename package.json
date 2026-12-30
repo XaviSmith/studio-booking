@@ -19,8 +19,8 @@
     "@playwright/mcp": "0.0.88",
     "eslint": "^10.17.0",
     "eslint-config-next": "16.5.3",
-    "eslint-plugin-oxlint": "^1.98.0",
-    "oxlint": "^1.98.0",
+    "eslint-plugin-oxlint": "^1.99.0",
+    "oxlint": "^1.99.0",
     "prettier": "^3.10.3",
     "turbo": "^2.11.17",
     "typescript": "~6.0.3"
