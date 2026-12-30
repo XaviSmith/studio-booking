@@ -18,7 +18,7 @@ updates:
       # Stays on 6.0 until typescript-eslint and eslint-config-next support 6.1 (CLAUDE.md).
       - dependency-name: typescript
         update-types: ['version-update:semver-major', 'version-update:semver-minor']
-      # Matches the Node version the app runs on in production, not the one in .nvmrc.
+      # Its major follows Node itself (.nvmrc and Vercel's setting), so it moves with them (CLAUDE.md).
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions

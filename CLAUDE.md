@@ -63,8 +63,9 @@ anything they cover; changing a decision starts with a new ADR.
   TypeScript below 6.1. resume-mcp is on 7; don't copy that here.
 - ESLint is on 10. `peerDependencyRules` in `pnpm-workspace.yaml` accepts it for three plugins
   whose peer ranges still stop at 9; remove each line once its plugin catches up.
-- `@types/node` is on 24 to match the Node version the app runs on in production, not the Node 26
-  used locally and in CI (`.nvmrc`). Check it against the Vercel project's Node version.
+- Node is on 26 everywhere: `.nvmrc` (locally and in CI), the Vercel project's Node.js Version
+  setting, and `@types/node`. Upgrade all three together; Dependabot leaves `@types/node` majors
+  alone for that reason.
 - `next`, `react` and `react-dom` are pinned exactly, as `create-next-app` does. Upgrade them
   together.
 
