@@ -8,6 +8,8 @@ anything they cover; changing a decision starts with a new ADR.
 
 - `pnpm check`: format check, lint, typecheck, tests and build. Run it before you say you're done.
 - `pnpm dev`: the web app at http://localhost:3000.
+- `docker compose up -d`: local Postgres at localhost:5432; `docker-compose.yml` has the
+  connection string. `docker compose stop` stops it and keeps the data.
 - `pnpm lint`: Oxlint, then ESLint. `pnpm format` writes Prettier's changes.
 - `pnpm test:lint`: tests that the ADR 7 lint rules still catch database imports.
 - `pnpm test:hooks`: tests the Claude Code hooks in `.claude/hooks/`.
@@ -68,6 +70,7 @@ anything they cover; changing a decision starts with a new ADR.
   alone for that reason.
 - `next`, `react` and `react-dom` are pinned exactly, as `create-next-app` does. Upgrade them
   together.
+- Postgres is on 18, in the Neon project and in `docker-compose.yml`. Upgrade both together.
 
 ## Never edit by hand
 
